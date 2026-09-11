@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-     Copyright (C) 2019 The LineageOS Project
+     Copyright (C) 2026 The uwuAOSP Project
 
      Licensed under the Apache License, Version 2.0 (the "License");
      you may not use this file except in compliance with the License.
@@ -14,8 +14,10 @@
      See the License for the specific language governing permissions and
      limitations under the License.
 -->
-
 <resources>
+    <color name="homepage_uwu_settings_ext_foreground">#3D008F</color>
+    <color name="homepage_uwu_settings_ext_background">#EADAFD</color>
+
     <!-- Expressive QR -->
     <color name="wifi_qr_accent_foreground">@android:color/system_tertiary_light</color>
     <color name="wifi_qr_background_surface">@android:color/system_surface_container_highest_light</color>
