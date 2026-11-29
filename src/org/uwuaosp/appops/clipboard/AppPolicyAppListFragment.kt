@@ -48,9 +48,9 @@ class AppPolicyAppListFragment : SettingsBasePreferenceFragment() {
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
         feature = requireArguments().getString(ARG_FEATURE).orEmpty()
         require(feature == FEATURE_CLIPBOARD || feature == FEATURE_SENSOR)
+        super.onCreate(savedInstanceState)
         setHasOptionsMenu(true)
     }
 
