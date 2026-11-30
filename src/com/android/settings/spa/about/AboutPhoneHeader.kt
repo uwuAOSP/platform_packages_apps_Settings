@@ -158,7 +158,7 @@ private fun HeaderCard(context: Context) {
             BeanRain.dismiss(beanHostContext)
         }
     }
-    val wallpaper = rememberAboutHeaderWallpaper(context)
+    val wallpaper = AboutHeaderWallpaper.rememberDrawable(context, context.findActivity()?.window)
     val blurRadius = with(LocalDensity.current) {
         (if (isNightMode(context)) 8.dp else 14.dp).toPx()
     }
