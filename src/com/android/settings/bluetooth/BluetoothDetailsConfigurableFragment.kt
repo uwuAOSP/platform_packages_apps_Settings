@@ -17,6 +17,7 @@
 package com.android.settings.bluetooth
 
 import android.app.ActivityOptions
+import android.app.PendingIntent
 import android.app.settings.SettingsEnums
 import android.bluetooth.BluetoothDevice
 import android.content.Context
@@ -232,9 +233,8 @@ abstract class BluetoothDetailsConfigurableFragment :
             .withIndex()
             .debounce {
                 // Debounce here otherwise ANC toggle may flicker after user clicks.
-                if (
-                    it.index > 0 && it.value is DeviceSettingPreferenceModel.MultiTogglePreference
-                ) {
+                val model = it.value as? DeviceSettingPreferenceModel.MultiTogglePreference
+                if (it.index > 0 && model != null && !ConnectedBluetoothChoicePreference.supports(model)) {
                     200
                 } else {
                     0
@@ -357,7 +357,27 @@ abstract class BluetoothDetailsConfigurableFragment :
                         }
                     }
 
-                is DeviceSettingPreferenceModel.MultiTogglePreference -> {
+                is DeviceSettingPreferenceModel.MultiTogglePreference -> run {
+                    if (ConnectedBluetoothChoicePreference.supports(model)) {
+                        val pref = existedPref as? ConnectedBluetoothChoicePreference
+                            ?: ConnectedBluetoothChoicePreference(requireContext())
+                        pref.bind(
+                            model,
+                            onSelect = { index ->
+                                logItemClick(prefKey, index)
+                                model.onSelectedChange(index)
+                            },
+                            onReselect = { index, action ->
+                                logItemClick(prefKey, index)
+                                try {
+                                    triggerAction(DeviceSettingActionModel.PendingIntentAction(action))
+                                } catch (e: PendingIntent.CanceledException) {
+                                    Log.w(TAG, "Bluetooth choice action is no longer available", e)
+                                }
+                            },
+                        )
+                        return@run pref
+                    }
                     val pref =
                         existedPref as? SegmentedButtonPreference
                             ?: SegmentedButtonPreference(requireContext())
@@ -493,7 +513,11 @@ abstract class BluetoothDetailsConfigurableFragment :
 
                 else -> null
             }
-        if (existedPref == null && generatedPref != null) {
+        if (generatedPref != null && existedPrefWrapper != null && generatedPref !== existedPref) {
+            existedPref?.let { existedPrefWrapper.removePreference(it) }
+            generatedPref.key = prefKey
+            existedPrefWrapper.addPreference(generatedPref)
+        } else if (existedPref == null && generatedPref != null) {
             val generatedPrefWrapper =
                 ChainedPreferenceGroup(requireContext()).apply {
                     key = prefWrapperKey
