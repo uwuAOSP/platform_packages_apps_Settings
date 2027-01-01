@@ -17,6 +17,8 @@
 package com.android.settings.gestures;
 
 import static android.app.contextualsearch.ContextualSearchManager.FEATURE_CONTEXTUAL_SEARCH;
+import static android.view.WindowManagerPolicyConstants.NAV_BAR_MODE_3BUTTON;
+import static android.view.WindowManagerPolicyConstants.NAV_BAR_MODE_GESTURAL;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -28,8 +30,11 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.provider.Settings;
 
+import androidx.preference.SwitchPreferenceCompat;
 import androidx.test.core.app.ApplicationProvider;
 
+import com.android.settings.R;
+import com.android.settings.testutils.shadow.SettingsShadowResources;
 import com.android.settings.testutils.shadow.ShadowDeviceConfig;
 
 import org.junit.Before;
@@ -39,7 +44,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(shadows = ShadowDeviceConfig.class)
+@Config(shadows = {ShadowDeviceConfig.class, SettingsShadowResources.class})
 public class NavigationSettingsContextualSearchControllerTest {
 
     private static final String KEY_PRESS_HOLD_FOR_SEARCH = "search_gesture_press_hold";
@@ -58,8 +63,35 @@ public class NavigationSettingsContextualSearchControllerTest {
     }
 
     @Test
-    public void isAvailable_hasContextualSearchSystemFeature_shouldReturnTrue() {
+    @Config(qualifiers = "sw393dp")
+    public void phoneWithHomeButton_showsHomeButtonInstructions() {
         when(mPackageManager.hasSystemFeature(FEATURE_CONTEXTUAL_SEARCH)).thenReturn(true);
+        SettingsShadowResources.overrideResource(
+                com.android.internal.R.integer.config_navBarInteractionMode, NAV_BAR_MODE_3BUTTON);
+        assertThat(mController.isAvailable()).isTrue();
+        SwitchPreferenceCompat preference = new SwitchPreferenceCompat(mContext);
+        mController.updateState(preference);
+        assertThat(preference.getSummary()).isEqualTo(
+                mContext.getText(R.string.uwu_search_home_button_summary));
+    }
+
+    @Test
+    @Config(qualifiers = "sw393dp")
+    public void phoneWithGestureNavigation_hidesSearchWithoutChangingHomeButtonSetting() {
+        when(mPackageManager.hasSystemFeature(FEATURE_CONTEXTUAL_SEARCH)).thenReturn(true);
+        SettingsShadowResources.overrideResource(
+                com.android.internal.R.integer.config_navBarInteractionMode, NAV_BAR_MODE_GESTURAL);
+        mController.setChecked(true);
+        assertThat(mController.isAvailable()).isFalse();
+        assertThat(mController.isChecked()).isTrue();
+    }
+
+    @Test
+    @Config(qualifiers = "sw720dp")
+    public void largeScreenWithGestureNavigation_keepsSearchAvailable() {
+        when(mPackageManager.hasSystemFeature(FEATURE_CONTEXTUAL_SEARCH)).thenReturn(true);
+        SettingsShadowResources.overrideResource(
+                com.android.internal.R.integer.config_navBarInteractionMode, NAV_BAR_MODE_GESTURAL);
         assertThat(mController.isAvailable()).isTrue();
     }
 

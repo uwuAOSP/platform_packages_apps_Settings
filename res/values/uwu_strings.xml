@@ -17,6 +17,7 @@
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="uwu_settings_ext_title">uwuAOSP Plus!</string>
     <string name="uwu_settings_ext_summary">uwuAOSP features and tools</string>
+    <string name="uwu_search_home_button_summary">Touch and hold the Home button to search using the content on your screen.</string>
     <string name="uwu_more_connection_settings_title">More connection settings</string>
     <string name="uwu_more_connection_settings_summary">NFC, Cast, printing and other connection options</string>
     <string name="uwu_more_connection_settings_purpose" translatable="false">Manage connection options for services and devices other than Bluetooth</string>

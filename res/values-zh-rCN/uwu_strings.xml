@@ -17,6 +17,7 @@
 <resources>
     <string name="uwu_settings_ext_title">uwuAOSP Plus!</string>
     <string name="uwu_settings_ext_summary">uwuAOSP 功能与工具</string>
+    <string name="uwu_search_home_button_summary">按住主屏幕按钮，即可搜索屏幕上的内容。</string>
     <string name="uwu_more_connection_settings_title">更多连接设置</string>
     <string name="uwu_more_connection_settings_summary">NFC、投屏、打印及其他连接选项</string>
     <string name="uwu_more_connection_settings_purpose" translatable="false">管理蓝牙以外的服务和设备连接选项</string>

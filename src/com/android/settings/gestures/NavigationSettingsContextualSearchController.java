@@ -17,12 +17,15 @@
 package com.android.settings.gestures;
 
 import static android.app.contextualsearch.ContextualSearchManager.FEATURE_CONTEXTUAL_SEARCH;
+import static android.view.WindowManager.LARGE_SCREEN_SMALLEST_SCREEN_WIDTH_DP;
 
 import android.content.Context;
 import android.provider.Settings;
 
 import androidx.annotation.NonNull;
+import androidx.preference.Preference;
 
+import com.android.settings.R;
 import com.android.settings.core.TogglePreferenceController;
 
 /**
@@ -52,10 +55,24 @@ public class NavigationSettingsContextualSearchController extends TogglePreferen
 
     @Override
     public int getAvailabilityStatus() {
-        if (mContext.getPackageManager().hasSystemFeature(FEATURE_CONTEXTUAL_SEARCH)) {
-            return AVAILABLE;
+        if (!mContext.getPackageManager().hasSystemFeature(FEATURE_CONTEXTUAL_SEARCH)) {
+            return UNSUPPORTED_ON_DEVICE;
         }
-        return UNSUPPORTED_ON_DEVICE;
+        // The phone gesture bar only handles taps. Keep the shared Home button setting intact.
+        if (SystemNavigationPreferenceController.isGestureNavigationEnabled(mContext)
+                && mContext.getResources().getConfiguration().smallestScreenWidthDp
+                        < LARGE_SCREEN_SMALLEST_SCREEN_WIDTH_DP) {
+            return CONDITIONALLY_UNAVAILABLE;
+        }
+        return AVAILABLE;
+    }
+
+    @Override
+    public void updateState(Preference preference) {
+        super.updateState(preference);
+        if (!SystemNavigationPreferenceController.isGestureNavigationEnabled(mContext)) {
+            preference.setSummary(R.string.uwu_search_home_button_summary);
+        }
     }
 
     @Override
